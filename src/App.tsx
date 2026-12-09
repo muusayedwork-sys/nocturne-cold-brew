@@ -6,7 +6,7 @@ import { CartItem, PACK_OPTIONS, SLIDES } from './data/nocturneData';
 // Signature switch constants (Section 5)
 const K = 2302;
 const P = 2.4;
-const OLD_COPY = 1.13;
+const TEXT_TRANSITION_FACTOR = 1.13;
 const A = 214;
 const T0 = 0.533;
 const TAU = 0.197;
@@ -15,7 +15,7 @@ const IN_ART = 0.47;
 const F0 = 0.18;
 const F1 = 0.82;
 const END = 1.7;
-const V0 = 750;
+const SPEED_STREAK_THRESHOLD = 750;
 const KS = 0.07;
 const AUTOPLAY_MS = 4500;
 const STEP_COOLDOWN_MS = 1100;
@@ -32,9 +32,9 @@ interface SwitchAnim {
   lastD: number;
   lastIx: number;
   fromPlateGhosts: HTMLElement[];
-  fromCopyGhosts: HTMLElement[];
+  fromTextGhosts: HTMLElement[];
   toPlateGhosts: HTMLElement[];
-  toCopyGhosts: HTMLElement[];
+  toTextGhosts: HTMLElement[];
 }
 
 export default function App() {
@@ -43,7 +43,7 @@ export default function App() {
   const heroRef = useRef<HTMLElement | null>(null);
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
   const mvRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const copyRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const heroTextRefs = useRef<(HTMLDivElement | null)[]>([]);
   const vidBoxRefs = useRef<(HTMLDivElement | null)[]>([]);
   const preImgRefs = useRef<(HTMLImageElement | null)[]>([]);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
@@ -167,15 +167,18 @@ export default function App() {
     let nu: number;
 
     if (isSmall) {
-      let copyH = 240;
-      copyRefs.current.forEach((c) => {
-        if (c) copyH = Math.max(copyH, c.offsetHeight);
+      let textHeight = 240;
+      heroTextRefs.current.forEach((element) => {
+        if (element) textHeight = Math.max(textHeight, element.offsetHeight);
       });
       const navH = 64;
       const dashH = 64;
-      u = Math.min(W / 600, (H - navH - dashH - copyH - 8) / 425);
+      u = Math.min(W / 600, (H - navH - dashH - textHeight - 8) / 425);
       ox = W / 2 - 728 * u;
-      oy = navH + Math.max(0, (H - navH - dashH - (425 * u + copyH)) / 2) - 80 * u;
+      oy =
+        navH +
+        Math.max(0, (H - navH - dashH - (425 * u + textHeight)) / 2) -
+        80 * u;
       nu = Math.max(0.62, Math.min(W / 760, 1));
     } else {
       const contain = Math.min(W / 1440, H / 900);
@@ -362,14 +365,14 @@ export default function App() {
     return ghosts;
   }, []);
 
-  const makeCopyGhosts = useCallback((idx: number, count: number): HTMLElement[] => {
-    const copy = copyRefs.current[idx];
+  const makeTextGhosts = useCallback((idx: number, count: number): HTMLElement[] => {
+    const textElement = heroTextRefs.current[idx];
     const slide = slideRefs.current[idx];
-    if (!copy || !slide) return [];
+    if (!textElement || !slide) return [];
 
     const ghosts: HTMLElement[] = [];
     for (let i = 0; i < count; i++) {
-      const g = copy.cloneNode(true) as HTMLElement;
+      const g = textElement.cloneNode(true) as HTMLElement;
       g.classList.add('ghost');
       g.setAttribute('aria-hidden', 'true');
       (g as HTMLElement & { inert: boolean }).inert = true;
@@ -391,7 +394,7 @@ export default function App() {
     u: number
   ) => {
     if (!main) return;
-    const L = Math.min(220, Math.max(0, speed - V0) * KS);
+    const L = Math.min(220, Math.max(0, speed - SPEED_STREAK_THRESHOLD) * KS);
     if (L < 1.5) {
       main.style.transform = `translate3d(${base * u}px, 0, 0)`;
       main.style.opacity = '1';
@@ -410,7 +413,7 @@ export default function App() {
     }
   };
 
-  const applyCopyStreak = (
+  const applyTextStreak = (
     main: HTMLElement | null,
     ghosts: HTMLElement[],
     base: number,
@@ -418,7 +421,7 @@ export default function App() {
     u: number
   ) => {
     if (!main) return;
-    const L = Math.min(220, Math.max(0, speed - V0) * KS);
+    const L = Math.min(220, Math.max(0, speed - SPEED_STREAK_THRESHOLD) * KS);
     if (L < 1.5) {
       main.style.transform = `translate3d(${base * u}px, 0, 0)`;
       main.style.opacity = '1';
@@ -454,21 +457,21 @@ export default function App() {
       if (!anim) return;
       cancelAnimationFrame(anim.rafId);
 
-      [...anim.fromPlateGhosts, ...anim.fromCopyGhosts, ...anim.toPlateGhosts, ...anim.toCopyGhosts].forEach(
+      [...anim.fromPlateGhosts, ...anim.fromTextGhosts, ...anim.toPlateGhosts, ...anim.toTextGhosts].forEach(
         (g) => g.remove()
       );
 
       SLIDES.forEach((_, idx) => {
         const s = slideRefs.current[idx];
         const mv = mvRefs.current[idx];
-        const cp = copyRefs.current[idx];
+        const textElement = heroTextRefs.current[idx];
         if (mv) {
           mv.style.transform = '';
           mv.style.opacity = '';
         }
-        if (cp) {
-          cp.style.transform = '';
-          cp.style.opacity = '';
+        if (textElement) {
+          textElement.style.transform = '';
+          textElement.style.opacity = '';
         }
         if (s) {
           if (interrupted) {
@@ -596,9 +599,9 @@ export default function App() {
       toSlide.style.zIndex = '2';
 
       const fromPlateGhosts = from !== to ? makePlateGhosts(from, 3) : [];
-      const fromCopyGhosts = from !== to ? makeCopyGhosts(from, 9) : [];
+      const fromTextGhosts = from !== to ? makeTextGhosts(from, 9) : [];
       const toPlateGhosts = makePlateGhosts(to, 3);
-      const toCopyGhosts = makeCopyGhosts(to, 9);
+      const toTextGhosts = makeTextGhosts(to, 9);
 
       const anim: SwitchAnim = {
         from,
@@ -611,9 +614,9 @@ export default function App() {
         lastD: d,
         lastIx: CAP,
         fromPlateGhosts,
-        fromCopyGhosts,
+        fromTextGhosts,
         toPlateGhosts,
-        toCopyGhosts,
+        toTextGhosts,
       };
       animRef.current = anim;
 
@@ -641,27 +644,27 @@ export default function App() {
             const tPowM1 = t > 0 ? Math.pow(t, P - 1) : 0;
             const outArtX = d * (-K * tPow) + carry * IN_ART;
             const outArtV = K * P * tPowM1;
-            const outCopyX = d * (-K * tPow) * OLD_COPY + carry;
-            const outCopyV = K * P * tPowM1 * OLD_COPY;
+            const outTextX = d * (-K * tPow) * TEXT_TRANSITION_FACTOR + carry;
+            const outTextV = K * P * tPowM1 * TEXT_TRANSITION_FACTOR;
 
             applyPlateStreak(mvRefs.current[from], fromPlateGhosts, outArtX, outArtV, u);
-            applyCopyStreak(copyRefs.current[from], fromCopyGhosts, outCopyX, outCopyV, u);
+            applyTextStreak(heroTextRefs.current[from], fromTextGhosts, outTextX, outTextV, u);
           }
         }
 
         const rawIx = A * Math.exp(-(t - T0) / TAU);
         const capped = rawIx > CAP;
         const ix = capped ? CAP : rawIx;
-        const inCopyX = d * ix;
-        const inCopyV = capped ? 0 : ix / TAU;
+        const inTextX = d * ix;
+        const inTextV = capped ? 0 : ix / TAU;
         const inArtX = d * ix * IN_ART;
-        const inArtV = IN_ART * inCopyV;
+        const inArtV = IN_ART * inTextV;
 
         anim.lastD = d;
         anim.lastIx = ix;
 
         applyPlateStreak(mvRefs.current[to], toPlateGhosts, inArtX, inArtV, u);
-        applyCopyStreak(copyRefs.current[to], toCopyGhosts, inCopyX, inCopyV, u);
+        applyTextStreak(heroTextRefs.current[to], toTextGhosts, inTextX, inTextV, u);
 
         if (t >= END) {
           endSwitch(false);
@@ -675,7 +678,7 @@ export default function App() {
     },
     [
       endSwitch,
-      makeCopyGhosts,
+      makeTextGhosts,
       makePlateGhosts,
       playClip,
       restartAutoplay,
@@ -1226,9 +1229,9 @@ export default function App() {
               </div>
 
               <div
-                className="copy"
+                className="hero-text"
                 ref={(el) => {
-                  copyRefs.current[idx] = el;
+                  heroTextRefs.current[idx] = el;
                 }}
               >
                 <span className="tag">{slide.tag}</span>

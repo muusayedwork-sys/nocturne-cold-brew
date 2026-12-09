@@ -10,10 +10,10 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative asset URLs still resolve
-      // in production builds.
+      // Include src/assets in dist/ so root-relative asset URLs resolve in
+      // production builds.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'include-source-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {

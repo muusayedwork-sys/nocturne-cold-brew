@@ -192,8 +192,8 @@
   pointer-events: none;
 }
 
-/* Copy block */
-.copy {
+/* Hero text block */
+.hero-text {
   position: absolute;
   left: calc(var(--ox) + 320 * var(--u));
   top: calc(var(--oy) + 491 * var(--u));
@@ -207,7 +207,7 @@
   will-change: transform, opacity;
 }
 
-.copy.ghost {
+.hero-text.ghost {
   pointer-events: none;
   opacity: 0.001;
 }
@@ -669,7 +669,7 @@ header.nav button {
 }
 
 /* Small / Mobile / Portrait layout */
-.hero.sm .copy {
+.hero.sm .hero-text {
   left: 16px;
   right: 16px;
   width: auto;

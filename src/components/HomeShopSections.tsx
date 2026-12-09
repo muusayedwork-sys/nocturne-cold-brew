@@ -69,12 +69,12 @@ export const HomeShopSections: React.FC<HomeShopSectionsProps> = ({
 
   const handleCycleSlot = (slotIdx: number, nextFlavorIdx?: number) => {
     setTrioSlots((prev) => {
-      const copy: [number, number, number] = [...prev] as [number, number, number];
-      copy[slotIdx] =
+      const nextSlots: [number, number, number] = [...prev];
+      nextSlots[slotIdx] =
         typeof nextFlavorIdx === 'number'
           ? nextFlavorIdx
-          : (copy[slotIdx] + 1) % SLIDES.length;
-      return copy;
+          : (nextSlots[slotIdx] + 1) % SLIDES.length;
+      return nextSlots;
     });
   };
 
@@ -305,7 +305,7 @@ export const HomeShopSections: React.FC<HomeShopSectionsProps> = ({
       >
         <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
           <div className="grid grid-cols-1 items-center gap-10 rounded-2xl border border-[#cf9e61]/25 bg-[#090f1c] p-6 sm:p-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left Editorial Offer Copy */}
+            {/* Left editorial offer text */}
             <div className="lg:col-span-5 space-y-5">
               <p
                 className="text-xs font-bold uppercase tracking-[0.16em] text-[#cf9e61]"
