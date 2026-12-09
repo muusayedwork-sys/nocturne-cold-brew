@@ -6,11 +6,12 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: './',
+    base: '/nocturne-cold-brew/',
     plugins: [
       react(),
       tailwindcss(),
-      // Copy unbundled source assets when the project has any.
+      // Copies src/assets into dist/ so root-relative asset URLs still resolve
+      // in production builds.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -33,7 +34,7 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // HMR can be disabled for constrained development environments.
+      // HMR can be disabled with DISABLE_HMR in constrained development environments.
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

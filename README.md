@@ -1,31 +1,41 @@
 # Nocturne Cold Brew
 
-A React storefront experience for Nocturne's cold brew collection, with a product showcase, shop panels, cart, and editorial content.
-
-**Created by Muu Sayed.**
+Nocturne Cold Brew is a React storefront featuring three cold brew products: Night Brew, Cold Cream, and Caramel Dusk. It includes product and offer sections, a cart experience, and a journal.
 
 ## Requirements
 
-- Node.js 22.12 or newer
-- npm
+- [Bun](https://bun.sh/) (the project package manager)
 
-## Run locally
+## Development
 
-```sh
-npm install
-npm run dev
-```
-
-## Checks and production build
+Install dependencies and start the Vite development server:
 
 ```sh
-npm run lint
-npm run build
+bun install
+bun run dev
 ```
 
-The production files are written to `dist/`. Run `npm run preview` to preview the build locally.
+Run the TypeScript check and create a production build:
 
-## Project notes
+```sh
+bun run lint
+bun run build
+```
 
-- The cart, checkout confirmation, and contact form are client-side demonstrations. They do not submit orders or send form data to a service.
-- Product imagery and fonts load from external services and require an internet connection.
+Preview the production build locally:
+
+```sh
+bun run preview
+```
+
+## Environment
+
+The current storefront does not require environment variables. `.env.example` is retained as a reference.
+
+The cart, checkout confirmation, and contact form are client-side demonstrations; they do not submit orders or send form data to a service. Product imagery and fonts load from external services and require an internet connection.
+
+## Deployment
+
+The site is configured for GitHub Pages and deploys from the `main` branch through GitHub Actions:
+
+https://muusayedwork-sys.github.io/nocturne-cold-brew/

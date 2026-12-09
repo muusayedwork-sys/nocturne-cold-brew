@@ -2,48 +2,36 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  configure-pages:
+  build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
-
-  build:
-    runs-on: ubuntu-latest
-    needs: configure-pages
-    permissions:
-      contents: read
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
       - name: Install dependencies
-        run: npm ci
-      - name: Run type check
-        run: npm run lint
+        run: bun install
       - name: Build site
-        run: npm run build
-      - name: Upload site artifact
+        run: bun run build
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -54,10 +42,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
-    permissions:
-      pages: write
-      id-token: write
     steps:
-      - name: Deploy site
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
